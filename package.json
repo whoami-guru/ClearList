@@ -1,0 +1,9 @@
+{
+  "name": "clearlist",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive to-do list manager built with HTML, CSS, and vanilla JavaScript using browser LocalStorage.",
+  "scripts": {
+    "check": "node --check script.js"
+  }
+}

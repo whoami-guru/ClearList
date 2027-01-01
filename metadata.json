@@ -1,0 +1,18 @@
+{
+  "name": "Clearlist",
+  "description": "Interactive to-do list manager with task creation, completion, deletion, filtering, inline editing, JSON import/export, and persistent browser LocalStorage.",
+  "technologies": [
+    "HTML5",
+    "CSS3",
+    "Vanilla JavaScript",
+    "LocalStorage"
+  ],
+  "majorCapabilities": [
+    "DOM manipulation",
+    "Click and keyboard event handling",
+    "Persistent browser LocalStorage",
+    "Task filtering, sorting, and inline editing",
+    "JSON import and export",
+    "Responsive layout"
+  ]
+}
