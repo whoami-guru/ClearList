@@ -1,345 +1,74 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Clearlist — Interactive To-Do List</title>
-    <meta
-      name="description"
-      content="Interactive to-do list manager built with plain HTML, CSS, and JavaScript using browser LocalStorage."
-    />
-    <meta property="og:title" content="Clearlist — Interactive To-Do List" />
-    <meta
-      property="og:description"
-      content="Interactive to-do list manager built with plain HTML, CSS, and JavaScript using browser LocalStorage."
-    />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="./style.css" />
-  </head>
-  <body>
-    <div class="app-shell">
-      <header class="top-bar">
-        <div class="container top-bar-inner">
-          <a href="#top" class="brand">Clearlist</a>
-          <span id="header-summary" class="header-summary" aria-live="polite">
-            0 active · 0 completed
-          </span>
-          <button type="button" id="header-new-task-btn" class="btn btn-dark btn-sm">
-            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14"></path>
-              <path d="M12 5v14"></path>
-            </svg>
-            <span>New task</span>
-          </button>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A simple to-do list app that saves your tasks in your browser.">
+  <title>Taskly — To-Do List</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+
+<body>
+  <main class="page">
+    <section class="todo-card" aria-labelledby="page-title">
+      <header class="app-header">
+        <div class="brand-mark" aria-hidden="true">✓</div>
+        <div>
+          <p class="eyebrow">YOUR DAILY SPACE</p>
+          <h1 id="page-title">My To-Do List</h1>
+          <p class="subtitle">Make a plan. Get things done.</p>
         </div>
       </header>
 
-      <main id="top" class="container main-content">
-        <div class="page-heading">
-          <div>
-            <h1 id="view-title" class="page-title">All tasks</h1>
-            <p class="page-subtitle">
-              Add tasks with a click or Enter, mark them done, edit inline, or remove them anytime.
-            </p>
-          </div>
-          <p id="showing-count" class="showing-count">Showing 0 of 0</p>
-        </div>
+      <form id="task-form" class="add-form">
+        <label class="sr-only" for="task-input">New task</label>
+        <input id="task-input" type="text" maxlength="120" placeholder="What do you need to do?" autocomplete="off"
+          required>
+        <button class="add-button" type="submit"><span aria-hidden="true">＋</span> Add task</button>
+      </form>
 
-        <div id="storage-warning" class="storage-warning" role="status" hidden>
-          Browser storage is unavailable right now. Changes will stay active until this tab closes.
-        </div>
+      <section class="summary" aria-label="Task summary">
+        <div class="summary-item"><span class="summary-number" id="active-count">0</span><span>Active</span></div>
+        <span class="summary-divider" aria-hidden="true"></span>
+        <div class="summary-item"><span class="summary-number completed-number"
+            id="completed-count">0</span><span>Completed</span></div>
+        <span class="summary-divider" aria-hidden="true"></span>
+        <div class="summary-item"><span class="summary-number" id="total-count">0</span><span>Total</span></div>
+      </section>
 
-        <div class="workspace-grid">
-          <aside class="sidebar" aria-label="Filters and list actions">
-            <div class="panel sidebar-card">
-              <div class="sidebar-section">
-                <h2 class="section-label">Views</h2>
-                <nav aria-label="Task views" class="nav-list">
-                  <button type="button" class="nav-item is-active" data-status-filter="all">
-                    <span>All tasks</span>
-                    <span class="nav-count" data-count-status="all">0</span>
-                  </button>
-                  <button type="button" class="nav-item" data-status-filter="active">
-                    <span>Active</span>
-                    <span class="nav-count" data-count-status="active">0</span>
-                  </button>
-                  <button type="button" class="nav-item" data-status-filter="completed">
-                    <span>Completed</span>
-                    <span class="nav-count" data-count-status="completed">0</span>
-                  </button>
-                </nav>
-              </div>
+      <div class="list-heading">
+        <h2>Tasks</h2>
+        <label class="sr-only" for="filter-select">Filter tasks</label>
+        <select id="filter-select" aria-label="Filter tasks">
+          <option value="all">All tasks</option>
+          <option value="active">Active</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
 
-              <div class="sidebar-section sidebar-divider">
-                <h2 class="section-label">Categories</h2>
-                <nav aria-label="Task categories" class="nav-list">
-                  <button type="button" class="nav-item is-active" data-category-filter="all">
-                    <span>All categories</span>
-                    <span class="nav-count" data-count-category="all">0</span>
-                  </button>
-                  <button type="button" class="nav-item" data-category-filter="General">
-                    <span>General</span>
-                    <span class="nav-count" data-count-category="General">0</span>
-                  </button>
-                  <button type="button" class="nav-item" data-category-filter="Work">
-                    <span>Work</span>
-                    <span class="nav-count" data-count-category="Work">0</span>
-                  </button>
-                  <button type="button" class="nav-item" data-category-filter="Personal">
-                    <span>Personal</span>
-                    <span class="nav-count" data-count-category="Personal">0</span>
-                  </button>
-                  <button type="button" class="nav-item" data-category-filter="Errands">
-                    <span>Errands</span>
-                    <span class="nav-count" data-count-category="Errands">0</span>
-                  </button>
-                </nav>
-              </div>
+      <ul id="task-list" class="task-list" aria-live="polite"></ul>
+      <div id="empty-state" class="empty-state">
+        <div class="empty-icon" aria-hidden="true">✦</div>
+        <p class="empty-title">Nothing here yet</p>
+        <p class="empty-copy">Add a task above and make today count.</p>
+      </div>
 
-              <div class="sidebar-section sidebar-divider progress-section">
-                <div class="progress-header">
-                  <span class="section-label progress-label">Progress</span>
-                  <span id="progress-text" class="progress-text">0 of 0 done</span>
-                </div>
-                <div
-                  id="progress-bar"
-                  class="progress-track"
-                  role="progressbar"
-                  aria-valuenow="0"
-                  aria-valuemin="0"
-                  aria-valuemax="100"
-                  aria-label="Task completion progress"
-                >
-                  <div id="progress-fill" class="progress-fill"></div>
-                </div>
-              </div>
-
-              <div class="sidebar-section sidebar-divider">
-                <h2 class="section-label">Actions</h2>
-                <div class="nav-list">
-                  <button type="button" id="toggle-all-btn" class="action-item" disabled>
-                    <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M18 6 7 17l-5-5"></path>
-                      <path d="m22 10-7.5 7.5L13 16"></path>
-                    </svg>
-                    <span id="toggle-all-label">Mark all complete</span>
-                  </button>
-                  <button type="button" id="clear-completed-btn" class="action-item action-danger" disabled>
-                    <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M3 6h18"></path>
-                      <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
-                      <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
-                    </svg>
-                    <span>Clear completed</span>
-                  </button>
-                  <button type="button" id="export-json-btn" class="action-item" disabled>
-                    <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                      <polyline points="7 10 12 15 17 10"></polyline>
-                      <line x1="12" x2="12" y1="15" y2="3"></line>
-                    </svg>
-                    <span>Export JSON</span>
-                  </button>
-                  <button type="button" id="import-json-btn" class="action-item">
-                    <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                      <polyline points="17 8 12 3 7 8"></polyline>
-                      <line x1="12" x2="12" y1="3" y2="15"></line>
-                    </svg>
-                    <span>Import JSON</span>
-                  </button>
-                  <input
-                    id="import-file-input"
-                    type="file"
-                    accept="application/json,.json"
-                    class="sr-only"
-                    aria-label="Import tasks from JSON file"
-                  />
-                </div>
-              </div>
-            </div>
-
-            <p class="storage-note">
-              Tasks are saved locally in this browser with <code>localStorage</code> using
-              <code>JSON.stringify</code> and loaded back with <code>JSON.parse</code>.
-              First-time visitors start with an empty list.
-            </p>
-          </aside>
-
-          <section class="workspace-main" aria-label="Task manager">
-            <form id="task-form" class="panel composer" novalidate>
-              <div class="composer-row">
-                <label for="new-task-input" class="sr-only">New task</label>
-                <input
-                  id="new-task-input"
-                  type="text"
-                  maxlength="240"
-                  placeholder="Write a task and press Enter..."
-                  autocomplete="off"
-                  aria-invalid="false"
-                  aria-describedby="composer-hint"
-                />
-                <button type="submit" class="btn btn-primary btn-lg">
-                  <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M5 12h14"></path>
-                    <path d="M12 5v14"></path>
-                  </svg>
-                  <span>Add task</span>
-                </button>
-              </div>
-
-              <div class="composer-meta">
-                <div class="composer-selects">
-                  <label class="select-field">
-                    <span>Category</span>
-                    <select id="category-select">
-                      <option value="General">General</option>
-                      <option value="Work">Work</option>
-                      <option value="Personal">Personal</option>
-                      <option value="Errands">Errands</option>
-                    </select>
-                  </label>
-
-                  <label class="select-field">
-                    <span>Priority</span>
-                    <select id="priority-select">
-                      <option value="low">Low</option>
-                      <option value="normal" selected>Normal</option>
-                      <option value="high">High</option>
-                    </select>
-                  </label>
-                </div>
-
-                <span id="composer-hint" class="composer-hint">Press Enter to add</span>
-              </div>
-            </form>
-
-            <div class="panel list-panel">
-              <div class="list-toolbar">
-                <div role="tablist" aria-label="Filter tasks by status" class="segmented">
-                  <button type="button" role="tab" aria-selected="true" class="segmented-btn is-active" data-tab-status="all">
-                    All
-                  </button>
-                  <button type="button" role="tab" aria-selected="false" class="segmented-btn" data-tab-status="active">
-                    Active
-                  </button>
-                  <button type="button" role="tab" aria-selected="false" class="segmented-btn" data-tab-status="completed">
-                    Completed
-                  </button>
-                </div>
-
-                <div class="toolbar-controls">
-                  <div class="search-wrap">
-                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <circle cx="11" cy="11" r="8"></circle>
-                      <path d="m21 21-4.3-4.3"></path>
-                    </svg>
-                    <label for="search-input" class="sr-only">Search tasks</label>
-                    <input
-                      id="search-input"
-                      type="search"
-                      placeholder="Search tasks..."
-                      autocomplete="off"
-                    />
-                    <button
-                      type="button"
-                      id="clear-search-btn"
-                      class="search-clear"
-                      aria-label="Clear search"
-                      hidden
-                    >
-                      <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M18 6 6 18"></path>
-                        <path d="m6 6 12 12"></path>
-                      </svg>
-                    </button>
-                  </div>
-
-                  <label for="sort-select" class="sr-only">Sort tasks</label>
-                  <select id="sort-select" class="sort-select">
-                    <option value="newest">Newest</option>
-                    <option value="oldest">Oldest</option>
-                    <option value="priority">Priority</option>
-                  </select>
-                </div>
-              </div>
-
-              <ul id="task-list" class="task-list" aria-label="Tasks"></ul>
-
-              <div id="empty-state" class="empty-state">
-                <div class="empty-icon" aria-hidden="true">
-                  <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="9 11 12 14 22 4"></polyline>
-                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
-                  </svg>
-                </div>
-                <h2 class="empty-title">Your list is empty</h2>
-                <p class="empty-desc">
-                  Add your first task above. Everything you enter is saved safely in your browser and returns when you reload the page.
-                </p>
-                <button type="button" id="empty-add-btn" class="btn btn-primary btn-md">
-                  <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M5 12h14"></path>
-                    <path d="M12 5v14"></path>
-                  </svg>
-                  <span>Add your first task</span>
-                </button>
-              </div>
-
-              <div id="no-match-state" class="empty-state empty-compact" hidden>
-                <h2 class="empty-title">No matching tasks</h2>
-                <p class="empty-desc">
-                  None of your saved tasks match the current view or search term.
-                </p>
-                <button type="button" id="clear-filters-btn" class="btn btn-outline btn-sm">
-                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-                    <path d="M3 3v5h5"></path>
-                  </svg>
-                  <span>Clear filters</span>
-                </button>
-              </div>
-
-              <div id="list-footer" class="list-footer" hidden>
-                <span id="remaining-count" class="remaining-count">0 tasks left</span>
-                <button type="button" id="footer-clear-btn" class="footer-clear-btn" hidden>
-                  Clear completed (0)
-                </button>
-                <span id="footer-tip" class="footer-tip">Double-click any task to edit</span>
-              </div>
-            </div>
-
-            <div id="feedback-banner" class="feedback-banner" role="status" aria-live="polite" hidden>
-              <span id="feedback-message"></span>
-              <div class="feedback-actions">
-                <button type="button" id="undo-btn" class="undo-btn" hidden>Undo</button>
-                <button type="button" id="dismiss-feedback-btn" class="dismiss-btn" aria-label="Dismiss notification">
-                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M18 6 6 18"></path>
-                    <path d="m6 6 12 12"></path>
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </section>
-        </div>
-      </main>
-
-      <footer class="site-footer">
-        <div class="container site-footer-inner">
-          <span>Clearlist</span>
-          <span>Stored locally in your browser · No account required</span>
+      <footer class="list-footer">
+        <p id="footer-message">You have no pending tasks.</p>
+        <div class="footer-actions">
+          <button id="clear-completed" class="text-button" type="button">Clear completed</button>
+          <button id="clear-all" class="clear-button" type="button">Clear all</button>
         </div>
       </footer>
-    </div>
+      <p class="storage-note"><span aria-hidden="true">●</span> Your tasks are saved automatically on this device.</p>
+    </section>
+    <p class="page-credit">A little progress each day adds up.</p>
+  </main>
+</body>
 
-    <script src="./script.js" defer></script>
-  </body>
 </html>
