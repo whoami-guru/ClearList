@@ -1,186 +1,168 @@
-# Clearlist — Interactive To-Do List
+# Taskly — To-Do List App
 
-Clearlist is a responsive task-management web application built with **HTML5, CSS3, and vanilla JavaScript**. It lets users create and organize everyday tasks, track their progress, and keep their task list available after refreshing the browser using **LocalStorage**.
+A clean, responsive to-do list application built with **HTML, CSS and vanilla JavaScript**. It lets a user add tasks, mark them complete, delete individual tasks, filter the list and clear tasks. Tasks are stored in the browser using **LocalStorage**, so they remain after refreshing or reopening the page in the same browser.
 
-This project was developed as **Project 02** for a Full Stack Web Development internship. It demonstrates core frontend concepts such as DOM manipulation, event handling, JavaScript state management, browser storage, and JSON data handling.
+## 1. Features
 
-## Features
+- Add a task using the **Add task** button or by pressing **Enter**.
+- Mark a task as completed using its checkbox. Select it again to mark it active.
+- Delete an individual task.
+- Filter the list by **All tasks**, **Active**, or **Completed**.
+- See live counts for active, completed and total tasks.
+- Clear all completed tasks.
+- Clear all tasks (asks for confirmation first).
+- Automatically save changes to LocalStorage.
+- Responsive layout for desktop, tablet and mobile.
+- User-entered task text is displayed safely with `textContent`, not `innerHTML`.
 
-- **Add tasks:** Create a task by clicking the add action or pressing `Enter`.
-- **Choose a category:** Organize tasks under General, Work, Personal, or Errands.
-- **Set a priority:** Assign Low, Normal, or High priority to a task.
-- **Mark tasks complete:** Toggle a task between active and completed.
-- **Edit tasks:** Edit task text inline; double-clicking the task text also opens editing.
-- **Delete tasks:** Remove an individual task and use the available Undo action to restore a recently deleted task.
-- **Bulk actions:** Mark all tasks complete/active or clear completed tasks.
-- **Filter tasks:** View all, active, or completed tasks and filter by category.
-- **Search tasks:** Search task text and category.
-- **Sort tasks:** Change the task order using the available sort options, including priority.
-- **Track progress:** View task counts and a completion progress indicator.
-- **Persist data:** Save tasks in browser LocalStorage so they remain after a page reload or browser restart (unless browser data is cleared).
-- **Import and export JSON:** Download a JSON backup of tasks and import a valid JSON task file.
-- **Responsive layout:** Use the interface on desktop and smaller screens.
-- **Accessible interactions:** Uses labels, button names, status announcements, and semantic page structure where applicable.
-
-## Technologies Used
-
-| Technology | Purpose |
-| --- | --- |
-| HTML5 | Defines the page structure and controls. |
-| CSS3 | Provides the visual design, layout, and responsive styling. |
-| Vanilla JavaScript | Implements task operations, DOM updates, filters, sorting, and event handling. |
-| Browser LocalStorage | Persists task data locally in the browser. |
-| JSON | Provides a portable format for task import and export. |
-
-No frontend framework or backend server is required.
-
-## Project Structure
+## 2. Project files
 
 ```text
-Clearlist/
-├── index.html       # Main application markup
-├── style.css        # Application styles and responsive layout
-├── script.js        # Task logic, event listeners, and LocalStorage
-├── metadata.json    # Project information and capability metadata
-├── package.json     # Project metadata and optional syntax-check script
-└── README.md        # Project documentation
+todo-list-project/
+├── index.html    # Page structure and controls
+├── style.css     # Layout, colours and responsive design
+├── script.js     # Task logic, DOM manipulation and LocalStorage
+└── README.md     # Project documentation
 ```
 
-## Getting Started
+## 3. How to run the project
 
-### Option 1: Open directly in a browser
+This is a front-end project. It does not need PHP, Node.js, a database, or any installation.
 
-1. Download or clone this repository.
-2. Extract the ZIP file if you downloaded one.
-3. Open the `Clearlist` project folder.
-4. Double-click `index.html` or open it in a modern browser.
-5. Start adding tasks.
+1. Download and extract the ZIP file.
+2. Open the `todo-list-project` folder.
+3. Double-click `index.html` to open it in Chrome, Edge, Firefox or another modern browser.
+4. Type a task and click **Add task**, or press **Enter**.
+5. Refresh the page. Your tasks should still be there.
 
-The app is a static frontend project, so no `npm install`, build command, or server setup is needed for normal use.
+You can also open the folder in Visual Studio Code and use the **Live Server** extension to preview it.
 
-### Option 2: Open with VS Code
+## 4. How LocalStorage works
 
-1. Open the project folder in Visual Studio Code.
-2. Open `index.html` in your browser.
-3. Optionally use a local preview extension such as Live Server if you prefer automatic browser refresh while editing.
+LocalStorage stores data as strings. This project uses one key:
 
-## How to Use
-
-1. Enter a task in the task input field.
-2. Select a category and priority.
-3. Click the add button or press `Enter` to create the task.
-4. Use the completion control to mark a task done or active.
-5. Edit a task using its edit action or by double-clicking its text.
-6. Use the delete action to remove a task. Use Undo in the feedback message if you deleted it by mistake.
-7. Use the status and category views, search field, and sorting control to find tasks.
-8. Use the bulk actions to update all tasks or clear completed tasks.
-9. Use **Export JSON** to download a backup or **Import JSON** to load tasks from a compatible JSON file.
-
-## LocalStorage and Data Persistence
-
-Clearlist stores its task array in the browser under this LocalStorage key:
-
-```text
-clearlist_tasks_v1
+```js
+const STORAGE_KEY = "taskly-todo-tasks";
 ```
 
-The app converts the JavaScript task array into a JSON string with `JSON.stringify()` before saving it. When the page loads, it reads the stored value and uses `JSON.parse()` to restore the tasks.
+Each task is stored as an object in the `tasks` array. A task has an ID, text, completion status and creation date.
 
-Each task follows this data structure:
+### Saving data
 
-```json
-{
-  "id": "task-unique-id",
-  "text": "Complete the JavaScript project",
-  "completed": false,
-  "priority": "normal",
-  "category": "Work",
-  "createdAt": 1798800000000,
-  "completedAt": null
+Whenever a task is added, completed, deleted or cleared, `saveTasks()` runs:
+
+```js
+function saveTasks() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
 }
 ```
 
-Valid priority values are `low`, `normal`, and `high`. Valid categories are `General`, `Work`, `Personal`, and `Errands`.
+`JSON.stringify()` converts the JavaScript array into a string because LocalStorage stores text values.
 
-**Important:** LocalStorage is specific to the browser and origin/profile being used. Tasks are not automatically synchronized to another device or browser. Clearing the browser's site data can remove saved tasks, so export a JSON backup if you need to keep a copy.
+### Loading data
 
-## JSON Import and Export
+When the page starts, `loadTasks()` reads the stored value:
 
-- **Export:** The app downloads the current task list as a `.json` file.
-- **Import:** Choose a compatible JSON file containing an array of task objects. The app validates the entries and loads the valid tasks from that file.
-- **Note:** Importing replaces the task list currently loaded in the app; export your current list first if you want to keep a backup.
-
-## JavaScript Concepts Demonstrated
-
-### 1. DOM Manipulation
-
-JavaScript selects HTML elements, creates task elements, updates their content and classes, and re-renders the task list when application state changes.
-
-### 2. Event Listeners
-
-The app responds to user actions through event listeners, including:
-
-- Form submission and `Enter` key to add tasks.
-- Click events to complete, edit, delete, filter, and run bulk actions.
-- Input events for live search.
-- Change events for sorting.
-- Keyboard events such as `Escape` to clear the search field.
-
-### 3. LocalStorage
-
-The app saves and loads task data using `localStorage.setItem()` and `localStorage.getItem()` so tasks persist across reloads.
-
-### 4. JSON Handling
-
-`JSON.stringify()` and `JSON.parse()` are used for browser persistence and task-file import/export.
-
-### 5. State Management
-
-A JavaScript task array acts as the main application state. After task data changes, the app saves the state and updates the visible interface.
-
-## Optional JavaScript Syntax Check
-
-If Node.js is installed, run this command from the project directory:
-
-```bash
-npm run check
+```js
+const savedTasks = localStorage.getItem(STORAGE_KEY);
+const parsedTasks = savedTasks ? JSON.parse(savedTasks) : [];
 ```
 
-This runs `node --check script.js` to check JavaScript syntax. Node.js is only needed for this optional check, not to run the website.
+`JSON.parse()` converts the saved JSON string back into a JavaScript array. If no data exists, the app starts with an empty array. The `try...catch` also prevents invalid stored data from breaking the page.
 
-## Testing Checklist
+### When is the data saved?
 
-- [ ] Add a task using the button.
-- [ ] Add a task using the `Enter` key.
-- [ ] Try adding an empty task and confirm it is rejected.
-- [ ] Mark a task complete and active again.
-- [ ] Edit a task.
-- [ ] Delete a task and test Undo.
-- [ ] Filter by status and category.
-- [ ] Search for a task.
-- [ ] Change the sort order.
-- [ ] Mark all tasks complete/active.
+| User action | What happens |
+|---|---|
+| Add a task | Task is added to the array and saved |
+| Check/uncheck a task | Its `completed` value is changed and saved |
+| Delete a task | The task is removed and the updated array is saved |
+| Clear completed | Completed tasks are removed and saved |
+| Clear all | The array is emptied and saved |
+
+**Important:** LocalStorage is specific to a browser and website origin. Tasks do not automatically sync to another device or another browser. Clearing browser site data may remove saved tasks.
+
+## 5. JavaScript concepts used
+
+### DOM manipulation
+The app selects page elements with `document.getElementById()`, creates task elements with `document.createElement()`, updates text with `textContent()` / `textContent`, and inserts elements using `append()`.
+
+### Event listeners
+- `submit` handles the form. Pressing Enter inside the input also submits the form.
+- `change` handles checkboxes and the filter dropdown.
+- `click` handles delete and clear buttons.
+
+### Array methods
+- `filter()` selects tasks to display or remove.
+- `map()` updates a task's completion status.
+- `forEach()` creates each visible task row.
+
+### Safe user input
+The app uses `textContent` to show the task text. It does not place user-entered content into `innerHTML`, which helps prevent injected HTML or scripts from being interpreted by the browser.
+
+## 6. Testing checklist
+
+Test the following before submitting:
+
+- [ ] Add a task by clicking **Add task**.
+- [ ] Add another task by pressing **Enter**.
+- [ ] Try submitting an empty or whitespace-only task.
+- [ ] Mark a task complete and mark it active again.
+- [ ] Delete one task.
+- [ ] Check the Active and Completed filters.
 - [ ] Clear completed tasks.
-- [ ] Refresh the page and confirm tasks remain.
-- [ ] Export tasks to JSON and import the exported file.
-- [ ] Check the layout on a narrow/mobile screen.
+- [ ] Clear all tasks and test the confirmation dialog.
+- [ ] Refresh the page and confirm that remaining tasks are still present.
+- [ ] Open the app in a private/incognito window. It should start with an empty list because that window has separate browser storage.
 
-## Limitations
+## 7. How to publish the live app
 
-- Task data is stored locally in the browser; there is no user account, cloud database, or cross-device synchronization.
-- Imported JSON must follow the task structure and supported category/priority values.
-- Tasks can be lost if the browser's LocalStorage/site data is cleared and no backup exists.
+### Option A — GitHub Pages (free)
 
-## Future Improvements
+1. Sign in to [GitHub](https://github.com/).
+2. Create a new public repository, for example `todo-list-project`.
+3. Upload `index.html`, `style.css`, `script.js` and `README.md` to the repository root.
+4. Open the repository's **Settings → Pages**.
+5. Under **Build and deployment**, choose **Deploy from a branch**.
+6. Select the `main` branch and `/ (root)` folder, then save.
+7. Wait for GitHub Pages to publish the website. Copy the live URL shown in the Pages section. It will look similar to `https://YOUR-USERNAME.github.io/todo-list-project/`.
 
-Possible enhancements include user accounts, cloud synchronization, due dates and reminders, custom categories, drag-and-drop ordering, and automated tests.
+Your code link is the repository URL, for example `https://github.com/YOUR-USERNAME/todo-list-project`.
 
-## Author
+### Option B — Netlify
 
-**Guruprasath**  
-Full Stack Web Development Intern  
-Project: **Clearlist — Interactive To-Do List with LocalStorage**
+1. Sign in to [Netlify](https://www.netlify.com/).
+2. Choose **Add new site → Deploy manually**.
+3. Drag the extracted project folder into the deploy area.
+4. After deployment, copy the generated website URL.
+
+## 8. What to submit
+
+Your assignment asks for a live app link, a code link and a short explanation. After publishing, replace the placeholders below with your actual links.
+
+**Live app:** `PASTE_YOUR_LIVE_APP_URL_HERE`
+
+**Source code:** `PASTE_YOUR_GITHUB_REPOSITORY_URL_HERE`
+
+**Short description:**
+
+> I built a responsive To-Do List app using HTML, CSS and JavaScript. Users can add tasks by clicking the Add button or pressing Enter, mark tasks as completed, delete tasks, filter tasks and clear completed or all tasks. I store the task array in browser LocalStorage using `JSON.stringify()` and load it when the page opens using `JSON.parse()`. The task list is rebuilt from the JavaScript array, and user-entered text is displayed with `textContent` for safer DOM manipulation.
+
+## 9. Troubleshooting
+
+- **Tasks disappeared:** Make sure you are opening the same website origin and browser profile. LocalStorage is not shared between browsers, devices, or normal and private windows.
+- **Page looks unstyled:** Check that `style.css` is in the same folder as `index.html` and that the file name matches exactly.
+- **Buttons do not work:** Check that `script.js` is in the same folder and that the script tag in `index.html` points to `script.js`.
+- **Google Font does not load:** The app will use a system font fallback. An internet connection is only needed for the optional Google Font.
+
+## 10. Technologies
+
+- HTML5
+- CSS3 (Flexbox, responsive media query, gradients)
+- JavaScript (DOM, events, arrays, JSON)
+- Browser LocalStorage
 
 ---
 
-*Built to practice frontend development fundamentals with HTML, CSS, and JavaScript.*
+**Project:** Interactive To-Do List with LocalStorage  
+**Purpose:** Practice DOM manipulation, event listeners and browser storage.
