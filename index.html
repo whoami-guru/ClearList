@@ -2,73 +2,77 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="A simple to-do list app that saves your tasks in your browser.">
-  <title>Taskly — To-Do List</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A simple to-do list app that saves your tasks in your browser.">
+    <title>Taskly — To-Do List</title>
+    <link rel="icon" href="favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
 </head>
 
 <body>
-  <main class="page">
-    <section class="todo-card" aria-labelledby="page-title">
-      <header class="app-header">
-        <div class="brand-mark" aria-hidden="true">✓</div>
-        <div>
-          <p class="eyebrow">YOUR DAILY SPACE</p>
-          <h1 id="page-title">My To-Do List</h1>
-          <p class="subtitle">Make a plan. Get things done.</p>
-        </div>
-      </header>
+    <main class="page">
+        <section class="todo-card" aria-labelledby="page-title">
+            <header class="app-header">
+                <div class="brand-mark" aria-hidden="true">✓</div>
+                <div>
+                    <p class="eyebrow">YOUR DAILY SPACE</p>
+                    <h1 id="page-title">My To-Do List</h1>
+                    <p class="subtitle">Make a plan. Get things done.</p>
+                </div>
+            </header>
 
-      <form id="task-form" class="add-form">
-        <label class="sr-only" for="task-input">New task</label>
-        <input id="task-input" type="text" maxlength="120" placeholder="What do you need to do?" autocomplete="off"
-          required>
-        <button class="add-button" type="submit"><span aria-hidden="true">＋</span> Add task</button>
-      </form>
+            <form id="task-form" class="add-form">
+                <label class="sr-only" for="task-input">New task</label>
+                <input id="task-input" type="text" maxlength="120" placeholder="What do you need to do?"
+                    autocomplete="off" required>
+                <button class="add-button" type="submit"><span aria-hidden="true">+</span> Add task</button>
+            </form>
 
-      <section class="summary" aria-label="Task summary">
-        <div class="summary-item"><span class="summary-number" id="active-count">0</span><span>Active</span></div>
-        <span class="summary-divider" aria-hidden="true"></span>
-        <div class="summary-item"><span class="summary-number completed-number"
-            id="completed-count">0</span><span>Completed</span></div>
-        <span class="summary-divider" aria-hidden="true"></span>
-        <div class="summary-item"><span class="summary-number" id="total-count">0</span><span>Total</span></div>
-      </section>
+            <section class="summary" aria-label="Task summary">
+                <div class="summary-item"><span class="summary-number" id="active-count">0</span><span>Active</span>
+                </div>
+                <span class="summary-divider" aria-hidden="true"></span>
+                <div class="summary-item"><span class="summary-number completed-number"
+                        id="completed-count">0</span><span>Completed</span></div>
+                <span class="summary-divider" aria-hidden="true"></span>
+                <div class="summary-item"><span class="summary-number" id="total-count">0</span><span>Total</span></div>
+            </section>
 
-      <div class="list-heading">
-        <h2>Tasks</h2>
-        <label class="sr-only" for="filter-select">Filter tasks</label>
-        <select id="filter-select" aria-label="Filter tasks">
-          <option value="all">All tasks</option>
-          <option value="active">Active</option>
-          <option value="completed">Completed</option>
-        </select>
-      </div>
+            <div class="list-heading">
+                <h2>Tasks</h2>
+                <label class="sr-only" for="filter-select">Filter tasks</label>
+                <select id="filter-select" aria-label="Filter tasks">
+                    <option value="all">All tasks</option>
+                    <option value="active">Active</option>
+                    <option value="completed">Completed</option>
+                </select>
+            </div>
 
-      <ul id="task-list" class="task-list" aria-live="polite"></ul>
-      <div id="empty-state" class="empty-state">
-        <div class="empty-icon" aria-hidden="true">✦</div>
-        <p class="empty-title">Nothing here yet</p>
-        <p class="empty-copy">Add a task above and make today count.</p>
-      </div>
+            <ul id="task-list" class="task-list" aria-live="polite"></ul>
+            <div id="empty-state" class="empty-state">
+                <div class="empty-icon" aria-hidden="true">✦</div>
+                <p class="empty-title">Nothing here yet</p>
+                <p class="empty-copy">Add a task above and make today count.</p>
+            </div>
 
-      <footer class="list-footer">
-        <p id="footer-message">You have no pending tasks.</p>
-        <div class="footer-actions">
-          <button id="clear-completed" class="text-button" type="button">Clear completed</button>
-          <button id="clear-all" class="clear-button" type="button">Clear all</button>
-        </div>
-      </footer>
-      <p class="storage-note"><span aria-hidden="true">●</span> Your tasks are saved automatically on this device.</p>
-    </section>
-    <p class="page-credit">A little progress each day adds up.</p>
-  </main>
+            <footer class="list-footer">
+                <p id="footer-message">You have no pending tasks.</p>
+                <div class="footer-actions">
+                    <button id="clear-completed" class="text-button" type="button">Clear completed</button>
+                    <button id="clear-all" class="clear-button" type="button">Clear all</button>
+                </div>
+            </footer>
+            <p class="storage-note"><span aria-hidden="true">●</span> Your tasks are saved automatically on this device.
+            </p>
+        </section>
+        <p class="page-credit">A little progress each day adds up.</p>
+    </main>
 </body>
 
 </html>
